@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lua Editor - CodeMirror 6</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: #0d1117;
+      color: #fff;
+      font-family: monospace;
+    }
+    #editor {
+      height: 100vh;
+      width: 100vw;
+    }
+    .cm-editor {
+      height: 100%;
+      width: 100%;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="editor"></div>
+
+  <script type="module">
+    import { EditorState } from "https://esm.sh/@codemirror/state";
+    import { EditorView, keymap, highlightActiveLine } from "https://esm.sh/@codemirror/view";
+    import { defaultKeymap, history, historyKeymap } from "https://esm.sh/@codemirror/commands";
+    import { autocompletion, completeFromList, closeBrackets, closeBracketsKeymap } from "https://esm.sh/@codemirror/autocomplete";
+    import { lua } from "https://esm.sh/@codemirror/lang-lua";
+    import { oneDark } from "https://esm.sh/@codemirror/theme-one-dark";
+
+    const completions = [
+      { label: "print", type: "function", info: "Prints to console" },
+      { label: "for", type: "keyword" },
+      { label: "while", type: "keyword" },
+      { label: "if", type: "keyword" },
+      { label: "then", type: "keyword" },
+      { label: "end", type: "keyword" },
+      { label: "function", type: "keyword" },
+      { label: "local", type: "keyword" },
+      { label: "return", type: "keyword" },
+      { label: "game", type: "variable" },
+      { label: "workspace", type: "namespace" }
+    ];
+
+    const state = EditorState.create({
+      doc: "-- Lua CodeMirror 6 Editor Ready 🚀\n",
+      extensions: [
+        history(),
+        keymap.of([...defaultKeymap, ...historyKeymap, ...closeBracketsKeymap]),
+        highlightActiveLine(),
+        lua(),
+        oneDark,
+        autocompletion({ override: [completeFromList(completions)] }),
+        closeBrackets()
+      ]
+    });
+
+    new EditorView({
+      state,
+      parent: document.getElementById("editor")
+    });
+  </script>
+</body>
+  </html>
